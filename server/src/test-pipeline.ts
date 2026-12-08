@@ -99,6 +99,10 @@ async function main(): Promise<void> {
     console.log("Content:", chunk.content);
     console.log("Span:", spans[index].start, "to", spans[index].end);
   });
+
+  console.log("Total chunks:", chunks.length);
+console.log("First chunk embedding dimensions:", chunks[0]?.embedding.length);
+console.log("First five embedding values:", chunks[0]?.embedding.slice(0, 5));
 }
 
 function validateChunkCoverage(

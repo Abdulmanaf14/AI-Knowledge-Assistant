@@ -11,10 +11,10 @@ export interface ExtractedDocument {
 
 export interface DocumentChunk {
   content: string;
-
   metadata: {
     fileName: string;
     chunkIndex: number;
     totalPages: number;
   };
+  embedding: number[];
 }

@@ -2,9 +2,9 @@
 
 ## Status
 
-The project has a working local PDF-to-chunks pipeline. It extracts text and page count, removes recurring PDF page counters, splits cleaned text into overlapping chunks, and attaches basic source metadata. The uploaded `terms-and-condition.pdf` passes the pipeline's content-boundary checks.
+The project has a working local PDF-to-chunks pipeline. It extracts text and page count, removes recurring PDF page counters, splits cleaned text into overlapping chunks, and attaches basic source metadata. The uploaded `terms-and-condition.pdf` passes the pipeline's content-boundary checks. Phase 2 extends this pipeline with local embedding generation; see [Phase 2: Embeddings and Vector Generation](PHASE-2-EMBEDDINGS.md).
 
-This completes the ingestion and chunking foundation. Embedding generation, vector storage, retrieval, and LLM answer generation are not implemented, so this is not yet an end-to-end RAG application.
+This completes the ingestion and chunking foundation. Embedding generation is covered in Phase 2. Vector storage, retrieval, and LLM answer generation are not implemented, so this is not yet an end-to-end RAG application.
 
 ## Pipeline
 
@@ -67,7 +67,8 @@ The command `npm run test:pipeline -- ./terms-and-condition.pdf` completed with 
 | PDF page-counter cleanup | Implemented |
 | Fixed-window and recursive text chunking | Implemented |
 | Chunk overlap and source metadata | Implemented |
-| Embedding generation | Not implemented |
+| Embedding generation | Implemented in Phase 2 |
+| Embeddings attached to chunks | Implemented in Phase 2 |
 | Vector storage and indexing | Not implemented |
 | Query embedding and similarity retrieval | Not implemented |
 | Prompt construction and answer generation | Not implemented |
@@ -75,7 +76,7 @@ The command `npm run test:pipeline -- ./terms-and-condition.pdf` completed with 
 
 ## Suggested next phase
 
-Add tests for extraction failures, scanned PDFs/OCR, and broader Unicode and layout cases. Then add an embedding provider, persist vectors with source metadata, implement query embedding and top-k similarity retrieval, and build grounded answer generation on top of retrieved chunks.
+Continue with Phase 2's next steps: persist vectors with source metadata and implement query embedding and similarity retrieval. Extraction failures, scanned PDFs/OCR, and broader Unicode and layout cases also remain useful ingestion improvements.
 
 ## Current limitations
 
