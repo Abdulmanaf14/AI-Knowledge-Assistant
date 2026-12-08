@@ -1,0 +1,25 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "npm run test:pipeline -- ./terms-and-condition.pdf",
+    "dev": "tsx src/test-ingestion.ts",
+    "test:chunk": "tsx src/test-chunking.ts",
+    "test:recursive": "tsx src/test-recursive.ts",
+    "test:pipeline": "tsx src/test-pipeline.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "pdf-parse": "^2.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
