@@ -4,7 +4,7 @@
 
 Phase 2 adds local embedding generation to the PDF ingestion and chunking pipeline. Ollama serves the `nomic-embed-text` model, and the pipeline stores each generated embedding alongside its text and source metadata in the returned in-memory chunk object.
 
-This phase produces vectors but does not persist them in a vector database or implement question-time retrieval. The project is not yet an end-to-end RAG application.
+Phase 3 adds persistent storage and similarity retrieval using Supabase; see [Phase 3: Supabase Vector Storage and Similarity Retrieval](PHASE-3-SUPABASE-STORAGE-AND-RETRIEVAL.md). Grounded answer generation is not implemented, so the project is not yet an end-to-end RAG application.
 
 ## Pipeline
 
@@ -29,7 +29,7 @@ The Ollama service and the `nomic-embed-text` model must be available locally. T
 
 ### Pipeline integration
 
-`server/src/services/document.service.ts` now performs the complete ingestion-to-embedding flow and returns `DocumentChunk[]`. This makes the output ready for a later storage and retrieval phase, while the current service keeps results in memory.
+`server/src/services/document.service.ts` now performs the complete ingestion-to-embedding flow and returns `DocumentChunk[]`. This returns embedded chunks for storage by the Phase 3 Supabase integration.
 
 ### Embedding examples
 
@@ -54,21 +54,21 @@ The scripts exercise the local Ollama endpoint and service. They are demonstrati
 | Recursive text chunking and source metadata | Implemented |
 | Local chunk embedding generation with Ollama | Implemented |
 | Embeddings attached to returned chunks | Implemented |
-| Persistent vector storage and indexing | Not implemented |
-| Query embedding and similarity retrieval | Not implemented |
+| Persistent vector storage in Supabase | Implemented in Phase 3 |
+| Query embedding and similarity retrieval | Implemented in Phase 3 |
 | Prompt construction and grounded answer generation | Not implemented |
 | API, UI, persistence, and deployment | Not present in the inspected project |
 
 ## Next phase
 
-Persist the chunk text, metadata, and embedding vectors in a vector store. Then embed user queries with a compatible model, retrieve the most relevant chunks by similarity, and validate retrieval against representative questions before adding grounded answer generation.
+Use the Phase 3 storage and retrieval flow, then validate retrieval against representative questions before adding grounded answer generation.
 
 ## Current limitations
 
 - Ollama URL and model name are hard-coded in the embedding service.
 - The service validates the number of returned vectors but does not validate vector dimensions or numeric values.
-- No vectors or chunk records are persisted between runs.
-- No query embedding, nearest-neighbor search, retrieval ranking, or answer generation is implemented.
+- Phase 2 itself keeps results in memory; persistence and retrieval are provided by Phase 3.
+- Grounded answer generation is not implemented.
 - Embedding generation requires Ollama and the selected model to be installed and running locally.
 
 ## Relevant files
