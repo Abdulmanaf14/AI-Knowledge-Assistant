@@ -2,15 +2,15 @@
 
 ## Status
 
-Phase 4 connects Supabase similarity retrieval to local LLM answer generation. `answerQuestion(question)` retrieves up to five document chunks, keeps results whose distance is at most `0.40`, and sends their content with the question to Ollama's `llama3.2` chat model. If no chunks pass the threshold, the service returns a fixed fallback without calling the LLM.
+Phase 4 connects Supabase similarity retrieval to local LLM answer generation. `answerQuestion(question, fileName?)` retrieves up to five document chunks, optionally scoped to a filename, keeps results whose distance is at most `0.50`, and sends their content with the question to Ollama's `llama3.2` chat model. If no chunks pass the threshold, the service returns a fixed fallback without calling the LLM.
 
-This completes the current retrieval-augmented question-answering path. It is exposed as a service and runnable script; there is no HTTP API or user interface in the inspected project.
+This completes the retrieval-augmented question-answering path. The service is available through the chat endpoint documented in [Phase 5](PHASE-5-HTTP-API.md). No user interface is included.
 
 ## Flow
 
 ```text
 Question -> Ollama embedding -> Supabase match_document_chunks RPC
-         -> up to five matches -> distance <= 0.40 filter
+         -> up to five matches -> optional filename filter -> distance <= 0.50 filter
          -> context + question -> Ollama llama3.2 -> answer
 ```
 
@@ -20,7 +20,7 @@ Document ingestion, embedding, and storage are covered in [Phase 1](PHASE-1-INGE
 
 ### RAG orchestration
 
-`server/src/services/rag.service.ts` exports `answerQuestion(question)`. It calls `searchSimilarChunks(question, 5)`, filters matches with `distance <= 0.40`, and passes the surviving chunk contents to `generateAnswer`. With no relevant chunks, it returns a fixed message that no relevant information was found and suggests contacting customer support.
+`server/src/services/rag.service.ts` exports `answerQuestion(question, fileName?)`. It calls `searchSimilarChunks(question, 5, fileName)`, filters matches with `distance <= 0.50`, and passes the surviving chunk contents to `generateAnswer`. With no relevant chunks, it returns a fixed message that no relevant information was found and suggests contacting customer support.
 
 The threshold is a hard-coded constant. Its meaning depends on the distance metric returned by the Supabase `match_document_chunks` RPC; the RPC should use a distance where lower values indicate closer matches for this cutoff to work as intended.
 
@@ -51,9 +51,10 @@ These are live-service demonstrations, not automated assertions.
 | PDF extraction, preprocessing, and chunking | Implemented in Phase 1 |
 | Chunk and query embeddings | Implemented in Phase 2 |
 | Supabase vector storage and similarity retrieval | Implemented in Phase 3 |
-| Relevance filtering before generation | Implemented with fixed `0.40` distance threshold |
+| Relevance filtering before generation | Implemented with fixed `0.50` distance threshold |
 | Context-grounded answer generation | Implemented with Ollama `llama3.2` |
-| HTTP API or user interface | Not implemented |
+| HTTP API | Implemented in Phase 5 |
+| User interface | Not implemented |
 
 ## Limitations
 

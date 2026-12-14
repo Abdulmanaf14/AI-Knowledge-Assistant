@@ -7,3 +7,4 @@ A Retrieval-Augmented Generation (RAG) application that allows users to upload P
 - [Phase 2: Embeddings and Vector Generation](PHASE-2-EMBEDDINGS.md)
 - [Phase 3: Supabase Vector Storage and Similarity Retrieval](PHASE-3-SUPABASE-STORAGE-AND-RETRIEVAL.md)
 - [Phase 4: RAG and Ollama LLM Integration](PHASE-4-RAG-LLM-INTEGRATION.md)
+- [Phase 5: HTTP API](PHASE-5-HTTP-API.md)

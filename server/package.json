@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "npm run test:pipeline -- ./terms-and-condition.pdf",
-    "dev": "tsx src/test-ingestion.ts",
+    "dev": "tsx watch src/server.ts",
     "test:chunk": "tsx src/test-chunking.ts",
     "test:recursive": "tsx src/test-recursive.ts",
     "test:pipeline": "tsx src/test-pipeline.ts"
@@ -16,12 +16,18 @@
   "description": "",
   "dependencies": {
     "@supabase/supabase-js": "^2.109.0",
+    "cors": "^2.8.6",
     "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
     "openai": "^6.49.0",
     "pdf-parse": "^2.4.5",
     "ws": "^8.23.1"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
     "@types/node": "^26.6.11",
     "@types/ws": "^8.18.2",
     "tsx": "^4.23.15",

@@ -4,7 +4,7 @@
 
 Phase 3 connects the existing PDF-to-embedding pipeline to Supabase. It stores each chunk's content, source metadata, and embedding in the `document_chunks` table, then embeds a user question with the same Ollama embedding service and requests similar chunks through the `match_document_chunks` Supabase RPC function.
 
-This phase provides persistent chunk storage and similarity retrieval. [Phase 4](PHASE-4-RAG-LLM-INTEGRATION.md) builds on it to filter retrieved results and generate grounded answers with a local Ollama LLM. The repository does not currently expose an application API or UI.
+This phase provides persistent chunk storage and similarity retrieval. [Phase 4](PHASE-4-RAG-LLM-INTEGRATION.md) builds on it to filter retrieved results and generate grounded answers with a local Ollama LLM. [Phase 5](PHASE-5-HTTP-API.md) exposes upload and chat through an HTTP API; no UI is included.
 
 ## Pipeline
 
@@ -30,9 +30,9 @@ The ingestion and embedding stages are described in [Phase 1](PHASE-1-INGESTION-
 
 ### Similarity retrieval
 
-`server/src/services/retrieval.service.ts` exports `searchSimilarChunks(question, matchCount = 5)`. It generates an embedding for the question with the existing Ollama embedding service, then calls the `match_document_chunks` RPC with `query_embedding` and `match_count`. The function returns the RPC results and throws if Supabase reports an error. The search demonstration prints each result's filename, chunk index, distance, and content.
+`server/src/services/retrieval.service.ts` exports `searchSimilarChunks(question, matchCount = 5, fileName?)`. It generates an embedding for the question with the existing Ollama embedding service, then calls `match_document_chunks` or, when a filename is supplied, `match_document_chunks_filtered`. The filtered RPC receives `query_embedding`, `match_count`, and `p_file_name`. The function returns the RPC results and throws if Supabase reports an error.
 
-The database must provide a `document_chunks` table with a vector column compatible with the embedding model and an RPC named `match_document_chunks` that accepts the supplied arguments and returns matching content, source fields, and distance. The SQL schema/migration is not included in the inspected repository, so the exact vector dimension, distance operator, index type, and database-side threshold behavior are defined by the Supabase project setup.
+The database must provide a `document_chunks` table with a vector column compatible with the embedding model and the RPCs `match_document_chunks` and `match_document_chunks_filtered`, returning matching content, source fields, and distance. The SQL schema/migration is not included in the repository, so the exact vector dimension, distance operator, index type, and RPC definitions are defined by the Supabase project setup.
 
 ### End-to-end demonstrations
 
@@ -67,7 +67,8 @@ The first script checks connectivity, the second exercises PDF ingestion through
 | Persistent chunk and embedding storage in Supabase | Implemented in Phase 3 |
 | Similarity search through Supabase RPC | Implemented in Phase 3 |
 | LLM answer generation grounded in retrieved chunks | Implemented in Phase 4 |
-| User-facing API or UI | Not implemented |
+| HTTP API | Implemented in Phase 5 |
+| User interface | Not implemented |
 | Database schema/migration checked into this repository | Not present |
 
 ## Limitations and follow-up
@@ -75,7 +76,7 @@ The first script checks connectivity, the second exercises PDF ingestion through
 - Storage inserts new chunk records; no document-level ID, replacement, update, or delete flow is implemented. Re-uploading a file can create duplicates unless the database or caller handles that case.
 - Retrieval delegates ranking and distance semantics to the database function. Its SQL definition and vector index are not versioned here.
 - The client uses a secret key. Server-side access must be restricted, and the key must remain private.
-- The RAG service applies a fixed distance threshold of 0.40; document filtering and pagination are not implemented.
+- The RAG service applies a fixed distance threshold of 0.50; per-file filtering is available through the optional `fileName` query field. Pagination is not implemented.
 - The chat model and endpoint are hard-coded in the LLM service.
 
 ## Relevant files
