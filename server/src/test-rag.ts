@@ -20,6 +20,15 @@ for (const [index, chunk] of results.entries()) {
 
   const answer = await answerQuestion(question);
 
+
+console.log("\nAnswer:");
+console.log(answer.answer);
+
+console.log("\nSources:");
+console.log(JSON.stringify(answer.sources, null, 2));
+  
+  
+
   console.log("\nUser Question:", question);
   console.log("\nRAG Answer:", answer);
 }
