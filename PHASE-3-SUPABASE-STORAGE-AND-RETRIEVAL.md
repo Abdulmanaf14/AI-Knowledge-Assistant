@@ -4,7 +4,7 @@
 
 Phase 3 connects the existing PDF-to-embedding pipeline to Supabase. It stores each chunk's content, source metadata, and embedding in the `document_chunks` table, then embeds a user question with the same Ollama embedding service and requests similar chunks through the `match_document_chunks` Supabase RPC function.
 
-This phase provides persistent chunk storage and retrieval. It does not yet generate an answer with an LLM or expose an application API or UI.
+This phase provides persistent chunk storage and similarity retrieval. [Phase 4](PHASE-4-RAG-LLM-INTEGRATION.md) builds on it to filter retrieved results and generate grounded answers with a local Ollama LLM. The repository does not currently expose an application API or UI.
 
 ## Pipeline
 
@@ -13,7 +13,7 @@ PDF -> extraction -> preprocessing -> chunking -> Ollama embeddings
     -> Supabase document_chunks
 
 Question -> Ollama query embedding -> match_document_chunks RPC
-         -> matching chunks
+         -> matching chunks -> relevance threshold -> LLM answer
 ```
 
 The ingestion and embedding stages are described in [Phase 1](PHASE-1-INGESTION-AND-CHUNKING.md) and [Phase 2](PHASE-2-EMBEDDINGS.md).
@@ -66,7 +66,7 @@ The first script checks connectivity, the second exercises PDF ingestion through
 | Ollama chunk and query embeddings | Implemented in Phase 2 |
 | Persistent chunk and embedding storage in Supabase | Implemented in Phase 3 |
 | Similarity search through Supabase RPC | Implemented in Phase 3 |
-| LLM answer generation grounded in retrieved chunks | Not implemented |
+| LLM answer generation grounded in retrieved chunks | Implemented in Phase 4 |
 | User-facing API or UI | Not implemented |
 | Database schema/migration checked into this repository | Not present |
 
@@ -75,8 +75,8 @@ The first script checks connectivity, the second exercises PDF ingestion through
 - Storage inserts new chunk records; no document-level ID, replacement, update, or delete flow is implemented. Re-uploading a file can create duplicates unless the database or caller handles that case.
 - Retrieval delegates ranking and distance semantics to the database function. Its SQL definition and vector index are not versioned here.
 - The client uses a secret key. Server-side access must be restricted, and the key must remain private.
-- There is no retrieval threshold, filtering by document, pagination, or configurable model selection in the retrieval service.
-- Retrieved chunks are not yet assembled into a prompt or passed to a generative model.
+- The RAG service applies a fixed distance threshold of 0.40; document filtering and pagination are not implemented.
+- The chat model and endpoint are hard-coded in the LLM service.
 
 ## Relevant files
 
@@ -86,4 +86,5 @@ The first script checks connectivity, the second exercises PDF ingestion through
 - `server/src/services/embedding.service.ts` - shared Ollama embedding client.
 - `server/src/test-store-pipeline.ts` - ingestion-to-storage demonstration.
 - `server/src/test-search.ts` - similarity retrieval demonstration.
+- `server/src/services/rag.service.ts` and `server/src/services/llm.service.ts` - retrieval-to-answer flow, documented in [Phase 4](PHASE-4-RAG-LLM-INTEGRATION.md).
 - `server/src/test-supabase.ts` - connection check.

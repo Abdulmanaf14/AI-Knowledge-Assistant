@@ -2,10 +2,18 @@
 import { supabase } from "../lib/supabase.client.js";
 import { generateEmbeddings } from "./embedding.service.js";
 
+export interface RetrievedChunk {
+  id: string;
+  content: string;
+  file_name: string;
+  chunk_index: number;
+  distance: number;
+}
+
 export async function searchSimilarChunks(
   question: string,
   matchCount: number = 5
-) {
+): Promise<RetrievedChunk[]> {
   // 1. Generate embedding for the user's question
   const [queryEmbedding] = await generateEmbeddings([question]);
 

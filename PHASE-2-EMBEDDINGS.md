@@ -4,7 +4,7 @@
 
 Phase 2 adds local embedding generation to the PDF ingestion and chunking pipeline. Ollama serves the `nomic-embed-text` model, and the pipeline stores each generated embedding alongside its text and source metadata in the returned in-memory chunk object.
 
-Phase 3 adds persistent storage and similarity retrieval using Supabase; see [Phase 3: Supabase Vector Storage and Similarity Retrieval](PHASE-3-SUPABASE-STORAGE-AND-RETRIEVAL.md). Grounded answer generation is not implemented, so the project is not yet an end-to-end RAG application.
+Phase 3 adds persistent storage and similarity retrieval using Supabase; see [Phase 3: Supabase Vector Storage and Similarity Retrieval](PHASE-3-SUPABASE-STORAGE-AND-RETRIEVAL.md). Phase 4 uses retrieved chunks as context for grounded answer generation with Ollama; see [Phase 4: RAG and Ollama LLM Integration](PHASE-4-RAG-LLM-INTEGRATION.md).
 
 ## Pipeline
 
@@ -56,19 +56,18 @@ The scripts exercise the local Ollama endpoint and service. They are demonstrati
 | Embeddings attached to returned chunks | Implemented |
 | Persistent vector storage in Supabase | Implemented in Phase 3 |
 | Query embedding and similarity retrieval | Implemented in Phase 3 |
-| Prompt construction and grounded answer generation | Not implemented |
-| API, UI, persistence, and deployment | Not present in the inspected project |
+| Prompt construction and grounded answer generation | Implemented in Phase 4 |
+| API and UI | Not present in the inspected project |
 
 ## Next phase
 
-Use the Phase 3 storage and retrieval flow, then validate retrieval against representative questions before adding grounded answer generation.
+The embedding vectors feed the Phase 3 storage and retrieval flow. The full retrieval-to-answer path is documented in Phase 4.
 
 ## Current limitations
 
 - Ollama URL and model name are hard-coded in the embedding service.
 - The service validates the number of returned vectors but does not validate vector dimensions or numeric values.
 - Phase 2 itself keeps results in memory; persistence and retrieval are provided by Phase 3.
-- Grounded answer generation is not implemented.
 - Embedding generation requires Ollama and the selected model to be installed and running locally.
 
 ## Relevant files

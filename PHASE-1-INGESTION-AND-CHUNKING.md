@@ -4,7 +4,7 @@
 
 The project has a working local PDF-to-chunks pipeline. It extracts text and page count, removes recurring PDF page counters, splits cleaned text into overlapping chunks, and attaches basic source metadata. The uploaded `terms-and-condition.pdf` passes the pipeline's content-boundary checks. Phase 2 extends this pipeline with local embedding generation; see [Phase 2: Embeddings and Vector Generation](PHASE-2-EMBEDDINGS.md).
 
-This completes the ingestion and chunking foundation. Embedding generation is covered in Phase 2. Vector storage, retrieval, and LLM answer generation are not implemented, so this is not yet an end-to-end RAG application.
+This completes the ingestion and chunking foundation. Embedding generation is covered in Phase 2, persistent retrieval in Phase 3, and grounded answer generation in [Phase 4](PHASE-4-RAG-LLM-INTEGRATION.md). Together, these phases provide the current RAG question-answering flow.
 
 ## Pipeline
 
@@ -69,14 +69,13 @@ The command `npm run test:pipeline -- ./terms-and-condition.pdf` completed with 
 | Chunk overlap and source metadata | Implemented |
 | Embedding generation | Implemented in Phase 2 |
 | Embeddings attached to chunks | Implemented in Phase 2 |
-| Vector storage and indexing | Not implemented |
-| Query embedding and similarity retrieval | Not implemented |
-| Prompt construction and answer generation | Not implemented |
+| Vector storage and similarity retrieval | Implemented in Phase 3 |
+| Prompt construction and grounded answer generation | Implemented in Phase 4 |
 | API, UI, persistence, and deployment | Not present in the inspected project |
 
 ## Suggested next phase
 
-Continue with Phase 2's next steps: persist vectors with source metadata and implement query embedding and similarity retrieval. Extraction failures, scanned PDFs/OCR, and broader Unicode and layout cases also remain useful ingestion improvements.
+See [Phase 4](PHASE-4-RAG-LLM-INTEGRATION.md) for the complete question-answering flow. Extraction failures, scanned PDFs/OCR, and broader Unicode and layout cases remain useful ingestion improvements.
 
 ## Current limitations
 
